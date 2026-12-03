@@ -126,8 +126,11 @@ button:focus-visible{outline:3px solid var(--band);outline-offset:2px}
   <form id="f" novalidate autocomplete="off">
     <section class="box" aria-labelledby="h-cot">
       <h2 class="band" id="h-cot">Cotización</h2>
-      <div class="box-body row2 nf">
-        <div class="field"><label for="numero">N°</label><input id="numero" type="text" inputmode="numeric" placeholder="0001" maxlength="14"></div>
+      <div class="box-body">
+        <div class="row2 nf">
+          <div class="field"><label for="numero">N°</label><input id="numero" type="text" inputmode="numeric" placeholder="0001" maxlength="14"></div>
+          <div class="field"><label for="ciudad">Ciudad</label><input id="ciudad" type="text" autocapitalize="words" value="Valencia" maxlength="24"></div>
+        </div>
         <div class="field"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
       </div>
     </section>
@@ -728,7 +731,7 @@ function getState(){
     };
   });
   return {
-    numero: $('numero').value.trim(), fecha: $('fecha').value,
+    numero: $('numero').value.trim(), ciudad: $('ciudad').value.trim(), fecha: $('fecha').value,
     cliente: $('cliente').value.trim(), rif: $('rif').value.trim(), telefono: $('telefono').value.trim(),
     domicilio: $('domicilio').value.trim(), orden: $('orden').value.trim(),
     contado: $('contado').checked, credito: $('credito').checked, dias: $('dias').value.trim(),
@@ -741,6 +744,7 @@ function getState(){
 }
 function setState(s){
   $('numero').value = s.numero || ''; $('fecha').value = s.fecha || today();
+  $('ciudad').value = s.ciudad == null ? 'Valencia' : s.ciudad;
   $('cliente').value = s.cliente || ''; $('rif').value = s.rif || ''; $('telefono').value = s.telefono || '';
   $('domicilio').value = s.domicilio || ''; $('orden').value = s.orden || '';
   $('contado').checked = !!s.contado; $('credito').checked = !!s.credito; $('dias').value = s.dias || '';
@@ -882,8 +886,9 @@ function buildPdf(s, t){
   doc.roundedRect(dx, 129.4, dw, 24.4, 5, 5, 'S');
   [62.4, 98.2, 134.2].forEach(function(o){ doc.line(dx + o, 110.6, dx + o, 126.4); doc.line(dx + o, 129.4, dx + o, 153.8); });
   navy(); font('bold', 7);
-  put('FECHA', dx + 31.2, 121, 'center'); put('DIA', dx + 80.3, 121, 'center');
+  put('CIUDAD', dx + 31.2, 121, 'center'); put('DIA', dx + 80.3, 121, 'center');
   put('MES', dx + 116.2, 121, 'center'); put('AÑO', dx + 155.6, 121, 'center');
+  black(); put(fit(s.ciudad, 56, 'normal', 10, 6.5), dx + 31.2, 145.2, 'center');
   if (f){
     black(); font('normal', 10);
     put(f[3], dx + 80.3, 145.2, 'center'); put(f[2], dx + 116.2, 145.2, 'center'); put(f[1], dx + 155.6, 145.2, 'center');
@@ -1096,7 +1101,7 @@ function onPrimary(){
 /* ---------- Eventos ---------- */
 function startNew(){
   var cur = getState(), num = nextNumber(cur.numero || lastNumber());
-  setState({numero: num, fecha: today(), iva: cur.iva, moneda: cur.moneda, items: []});
+  setState({numero: num, ciudad: cur.ciudad, fecha: today(), iva: cur.iva, moneda: cur.moneda, items: []});
   try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
   $('nueva-ask').hidden = true; $('nueva').hidden = false;
   say('', false); render();
